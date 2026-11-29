@@ -123,6 +123,20 @@ CREATE TRIGGER `FlagPost`
 						GROUP BY `post_id` 
                         HAVING COUNT(*) > 2
                         );
+                        
+DELIMITER //
+CREATE TRIGGER `BlockSelfReport`
+	BEFORE INSERT
+    ON `Reports`
+    FOR EACH ROW 
+    BEGIN
+		IF NEW.`user_id` = (SELECT `user_id`
+							FROM `Post` AS P
+							WHERE P.`post_id` = NEW.`post_id`)
+		THEN INSERT INTO `Post`(`post_id`) VALUES (1),(1);
+		END IF;
+    END //
+DELIMITER ;
 
 -- Generate dummy entries ----------------------------------------------------------------
 
@@ -187,7 +201,7 @@ INSERT INTO `VotesOn` (`user_id`, `post_id`, `vote_type`) VALUES
 (3, 6, 1);   -- charlie_dev upvoted alpha_admin's battery answer
 
 INSERT INTO `Reports` (`user_id`, `post_id`) VALUES
-(2, 1), (3, 1), (5, 1);      -- brave_user, charlie_dev, and echo_guest reported a python question.
+(2, 1), (4, 1), (5, 1);      -- brave_user, charlie_dev, and echo_guest reported a python question.
 
     
 -- DELETE FROM `Question`
