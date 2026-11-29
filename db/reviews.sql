@@ -15,6 +15,9 @@ GRANT ALL PRIVILEGES ON Reviews.* TO 'Admin'@'localhost';
 FLUSH PRIVILEGES;
 -- -------------------------------------------------------------------
 
+-- Preferences--------------------------------------------------------
+SET SQL_SAFE_UPDATES = 0;
+
 -- Create tables for db ------------------------------------------------
 
 create table `Users`(
@@ -28,6 +31,7 @@ CREATE TABLE `Post` (
 	`date_created` DATE,
 	`text_body` VARCHAR(5000),
 	`user_id` INT NOT NULL,
+    `is_flagged` BOOLEAN,
     FOREIGN KEY (`user_id`) REFERENCES `Users` (`user_id`)
 );
     
@@ -76,8 +80,49 @@ CREATE TABLE `Describes` (
 
 -- ------------------------------------------------------------------
 
+-- Triggers -------------------------------------------------------------
 
+-- 1. Deleting an entry from the Question table also deletes the corresponding entry in the Post table
+CREATE TRIGGER `DeleteQuestion`
+	BEFORE DELETE 
+    ON `Question`
+    FOR EACH ROW
+    DELETE FROM `Post`
+    WHERE `Post`.`post_id` = OLD.`question_id`;
+    
+-- 2. Deleting an entry from the Answer table also deletes the corresponding entry in the Post table
+CREATE TRIGGER `DeleteAnswer`
+	BEFORE DELETE
+    ON `Answer`
+    FOR EACH ROW
+    DELETE FROM `Post`
+    WHERE `Post`.`post_id` = OLD.`answer_id`;
 
+-- 3. Autofills the date field of a Post entry with the current time if no date_created is provided
+DELIMITER //
+CREATE TRIGGER `AutofillDate`
+	BEFORE INSERT
+    ON `Post`
+    FOR EACH ROW
+    BEGIN
+		IF NEW.`date_created` IS NULL
+        THEN SET NEW.`date_created` = CURDATE();
+        END IF;
+    END //
+DELIMITER ;
+
+-- 4. Flags a post if it has 3 or more reports.
+CREATE TRIGGER `FlagPost`
+	AFTER INSERT
+    ON `Reports`
+    FOR EACH ROW
+	UPDATE `Post`
+    SET `is_flagged` = TRUE
+    WHERE `post_id` IN (SELECT `post_id` 
+						FROM `Reports` 
+						GROUP BY `post_id` 
+                        HAVING COUNT(*) > 2
+                        );
 
 -- Generate dummy entries ----------------------------------------------------------------
 
@@ -89,16 +134,17 @@ INSERT INTO `users` (`username`, `is_admin`) VALUES
 ('echo_guest', FALSE),	-- user ID: 5
 ('foxtrot_guest', FALSE); -- User ID: 6
         
-INSERT INTO `post` (`post_id`, `date_created`, `text_body`, `user_id`) VALUES
-(1, '2026-06-01', 'How do I reverse a list in Python without modifying the original one?', 3), -- question
-(2, '2026-06-02', 'How do I crack an egg without breaking the yolk?', 2), -- question
-(3, '2026-06-03', 'What are the best practices to extend my laptop battery lifespan over the long term?', 4), -- question
-(4, '2026-06-01', 'You can use list slicing like my_list[::-1] or the built-in reversed() function combined with list().', 1), -- answer
-(5, '2026-06-02', 'Crack the shell on a flat surface and gently pull it apart with your fingers. Also, be sure you are using fresh eggs. When they get older, the yolks get more fragile. ', 1),
-(6, '2026-06-03', 'Try to keep your charge levels between 20% and 80%, and avoid letting it overheat while gaming or rendering.', 1), -- answer
-(7, '2026-06-04', 'Crack the shell on the side of a bowl with medium force. If not enough force is applied, the egg may not open easily. If too much force is applied, the egg shells may end up mixed into the yolk.', 5), -- answer
-(8, '2026-06-05', 'How do I prevent water from boiling over?', 5), -- question
-(9, '2026-06-06', 'How do I play Magic: The Gathering?', 5); -- question
+INSERT INTO `post` (`post_id`, `date_created`, `text_body`, `user_id`, `is_flagged`) VALUES
+(1, '2026-06-01', 'How do I reverse a list in Python without modifying the original one?', 3, FALSE), -- question
+(2, '2026-06-02', 'How do I crack an egg without breaking the yolk?', 2, FALSE), -- question
+(3, '2026-06-03', 'What are the best practices to extend my laptop battery lifespan over the long term?', 4, FALSE), -- question
+(4, '2026-06-01', 'You can use list slicing like my_list[::-1] or the built-in reversed() function combined with list().', 1, FALSE), -- answer
+(5, '2026-06-02', 'Crack the shell on a flat surface and gently pull it apart with your fingers. Also, be sure you are using fresh eggs. When they get older, the yolks get more fragile. ', 1, FALSE),
+(6, '2026-06-03', 'Try to keep your charge levels between 20% and 80%, and avoid letting it overheat while gaming or rendering.', 1, FALSE), -- answer
+(7, '2026-06-04', 'Crack the shell on the side of a bowl with medium force. If not enough force is applied, the egg may not open easily. If too much force is applied, the egg shells may end up mixed into the yolk.', 5, FALSE), -- answer
+(8, '2026-06-05', 'How do I prevent water from boiling over?', 5, FALSE), -- question
+(9, '2026-06-06', 'How do I play Magic: The Gathering?', 5, FALSE), -- question
+(10, NULL, 'Are there people allergic to water?', 4, FALSE); -- question
 
 INSERT INTO `question` (`question_id`, `title`) VALUES
 (1, 'How do I reverse a list in Python?'),
@@ -141,17 +187,14 @@ INSERT INTO `VotesOn` (`user_id`, `post_id`, `vote_type`) VALUES
 (3, 6, 1);   -- charlie_dev upvoted alpha_admin's battery answer
 
 INSERT INTO `Reports` (`user_id`, `post_id`) VALUES
-(2, 1);      -- delta_user reported a python question by accident
+(2, 1), (3, 1), (5, 1);      -- brave_user, charlie_dev, and echo_guest reported a python question.
 
-CREATE TRIGGER `DeletePost`
-	BEFORE DELETE 
-    ON `Question`
-    FOR EACH ROW
-    DELETE FROM `Post`
-    WHERE `Post`.`post_id` = OLD.`question_id`;
     
-DELETE FROM `Question`
-WHERE `question_id` = 1;
+-- DELETE FROM `Question`
+-- WHERE `question_id` = 2;
+
+-- DELETE FROM `Answer`
+-- WHERE `answer_id` = 5;
     
 -- Show tables and data ----------------------------------------------------------------
 
@@ -162,3 +205,5 @@ select * from question;
 select * from answer;
 select * from metadata;
 select * from describes;
+select * from voteson;
+select * from reports;
