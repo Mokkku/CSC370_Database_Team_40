@@ -207,3 +207,36 @@ FROM `Post`;
 
 SELECT *
 FROM `Users`;
+
+-- User Authorization --
+
+-- This section demonstrates the removal and granting of database-wide privileges.
+-- It also demonstrates granting and removing privileges for specific relations,
+-- showing how administrators can be assigned different levels of database access,
+-- from permissions over specific relations to full administrative privileges.
+
+-- Check the current privileges of an Admin account
+SHOW GRANTS FOR 'Admin'@'localhost';
+
+-- Remove a database-wide permission
+REVOKE DELETE ON Reviews.* FROM 'Admin'@'localhost';
+-- Verify the database-wide permission has been successfully removed
+SHOW GRANTS FOR 'Admin'@'localhost';
+
+-- Grant a permission for a specific relation
+GRANT DELETE ON Reviews.`Answer` TO 'Admin'@'localhost';
+-- Verify the specific permission has been successfully granted
+SHOW GRANTS FOR 'Admin'@'localhost';
+
+-- Remove a permission for a specific relation
+REVOKE DELETE ON Reviews.`Answer` FROM 'Admin'@'localhost';
+-- Verify the specific permission has been successfully removed
+SHOW GRANTS FOR 'Admin'@'localhost';
+
+-- Restore the database-wide permission
+GRANT DELETE ON Reviews.* TO 'Admin'@'localhost';
+-- Verify the account's permissions are restored to the original state
+SHOW GRANTS FOR 'Admin'@'localhost';
+
+-- 
+
