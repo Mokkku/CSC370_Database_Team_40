@@ -214,10 +214,6 @@ INSERT INTO `VotesOn` (`user_id`, `post_id`, `vote_type`) VALUES
 INSERT INTO `Reports` (`user_id`, `post_id`) VALUES
 (2, 1), (4, 1), (5, 1);      -- brave_user, charlie_dev, and echo_guest reported a python question.
 
-    
-DELETE FROM `Question`
-WHERE `question_id` = 1;
-
 -- DELETE FROM `Answer`
 -- WHERE `answer_id` = 5;
     
