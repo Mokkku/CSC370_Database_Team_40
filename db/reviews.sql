@@ -82,15 +82,26 @@ CREATE TABLE `Describes` (
 
 -- Triggers -------------------------------------------------------------
 
--- 1. Deleting an entry from the Question table also deletes the corresponding entry in the Post table
+-- 1. Deleting an entry from the Question table also deletes the answers associated with it.
+CREATE TRIGGER `DeleteAnswerOnQuestion`
+	BEFORE DELETE
+    ON `Question`
+    FOR EACH ROW
+    DELETE FROM `Post`
+    WHERE `post_id` IN (SELECT `answer_id`
+						FROM `Answer`
+                        WHERE `question_id` = OLD.`question_id`);
+
+-- 2. Deleting an entry from the Question table also deletes the corresponding entry in the Post table.
 CREATE TRIGGER `DeleteQuestion`
 	BEFORE DELETE 
     ON `Question`
     FOR EACH ROW
     DELETE FROM `Post`
     WHERE `Post`.`post_id` = OLD.`question_id`;
+
     
--- 2. Deleting an entry from the Answer table also deletes the corresponding entry in the Post table
+-- 3. Deleting an entry from the Answer table also deletes the corresponding entry in the Post table.
 CREATE TRIGGER `DeleteAnswer`
 	BEFORE DELETE
     ON `Answer`
@@ -98,7 +109,7 @@ CREATE TRIGGER `DeleteAnswer`
     DELETE FROM `Post`
     WHERE `Post`.`post_id` = OLD.`answer_id`;
 
--- 3. Autofills the date field of a Post entry with the current time if no date_created is provided
+-- 4. Autofills the date field of a Post entry with the current time if no date_created is provided.
 DELIMITER //
 CREATE TRIGGER `AutofillDate`
 	BEFORE INSERT
@@ -111,7 +122,7 @@ CREATE TRIGGER `AutofillDate`
     END //
 DELIMITER ;
 
--- 4. Flags a post if it has 3 or more reports.
+-- 5. Flags a post if it has 3 or more reports.
 CREATE TRIGGER `FlagPost`
 	AFTER INSERT
     ON `Reports`
@@ -123,7 +134,7 @@ CREATE TRIGGER `FlagPost`
 						GROUP BY `post_id` 
                         HAVING COUNT(*) > 2
                         );
-                        
+-- 6. Blocks a user's attempt to report their own post.               
 DELIMITER //
 CREATE TRIGGER `BlockSelfReport`
 	BEFORE INSERT
@@ -204,8 +215,8 @@ INSERT INTO `Reports` (`user_id`, `post_id`) VALUES
 (2, 1), (4, 1), (5, 1);      -- brave_user, charlie_dev, and echo_guest reported a python question.
 
     
--- DELETE FROM `Question`
--- WHERE `question_id` = 2;
+DELETE FROM `Question`
+WHERE `question_id` = 1;
 
 -- DELETE FROM `Answer`
 -- WHERE `answer_id` = 5;
