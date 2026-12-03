@@ -28,7 +28,7 @@ create table `Users`(
     
 CREATE TABLE `Post` (
 	`post_id` INT PRIMARY KEY NOT NULL,
-	`date_created` DATE,
+	`date_created` DATE DEFAULT NULL,
 	`text_body` VARCHAR(5000),
 	`user_id` INT NOT NULL,
     `is_flagged` BOOLEAN,
