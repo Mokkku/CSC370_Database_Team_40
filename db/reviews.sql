@@ -162,14 +162,15 @@ INSERT INTO `users` (`username`, `is_admin`) VALUES
 INSERT INTO `post` (`post_id`, `date_created`, `text_body`, `user_id`, `is_flagged`) VALUES
 (1, '2026-06-01', 'How do I reverse a list in Python without modifying the original one?', 3, FALSE), -- question
 (2, '2026-06-02', 'How do I crack an egg without breaking the yolk?', 2, FALSE), -- question
-(3, '2026-06-03', 'What are the best practices to extend my laptop battery lifespan over the long term?', 4, FALSE), -- question
+(3, '2026-06-01', 'What are the best practices to extend my laptop battery lifespan over the long term?', 4, FALSE), -- question
 (4, '2026-06-01', 'You can use list slicing like my_list[::-1] or the built-in reversed() function combined with list().', 1, FALSE), -- answer
 (5, '2026-06-02', 'Crack the shell on a flat surface and gently pull it apart with your fingers. Also, be sure you are using fresh eggs. When they get older, the yolks get more fragile. ', 1, FALSE),
 (6, '2026-06-03', 'Try to keep your charge levels between 20% and 80%, and avoid letting it overheat while gaming or rendering.', 1, FALSE), -- answer
 (7, '2026-06-04', 'Crack the shell on the side of a bowl with medium force. If not enough force is applied, the egg may not open easily. If too much force is applied, the egg shells may end up mixed into the yolk.', 5, FALSE), -- answer
 (8, '2026-06-05', 'How do I prevent water from boiling over?', 5, FALSE), -- question
 (9, '2026-06-06', 'How do I play Magic: The Gathering?', 5, FALSE), -- question
-(10, NULL, 'Are there people allergic to water?', 4, FALSE); -- question
+(10, NULL, 'Are there people allergic to water?', 4, FALSE), -- question
+(12, '2026-06-07', 'Lower the screen brightness and close computationally expensive background apps.', 6, FALSE); -- answer
 
 INSERT INTO `question` (`question_id`, `title`) VALUES
 (1, 'How do I reverse a list in Python?'),
@@ -182,7 +183,8 @@ INSERT INTO `answer` (`answer_id`, `question_id`) VALUES
 (4, 1), 
 (5, 2),
 (6, 3),
-(7, 2);
+(7, 2),
+(12, 3);
     
 INSERT INTO `Metadata` (`tag_id`, `keyword`) VALUES
 (1, 'python'),		-- question (ID:1) have tags 'python' & 'programming'

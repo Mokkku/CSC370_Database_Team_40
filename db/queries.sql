@@ -44,15 +44,17 @@ WHERE `username` = 'echo_guest';
 
 -- Grouping and Aggregation Queries --
 
--- 1. Query: Retrieve the question that has the most answers. Ties are broken by choosing the lowest numbered question_id.
--- Relations: Answer(answer_id, question_id)  Question(question_id, title)
+-- 1. Query: Retrieve the question that has the most answers. Ties are broken by choosing the question_id that was created on an earlier date. If there is still a tie, the question with the lowest question_id will be chosen.
+-- Relations: Answer(answer_id, question_id)  Question(question_id, title), Post(post_id, date_created, text_body, user_id)
 -- Justification: Allows the user to find the question that is generating the most engagement.
-SELECT `title` AS `Question`, COUNT(*) AS `Answers`
+SELECT `Question`.`title` AS `Question`, COUNT(`Answer`.`answer_id`) AS `Answers`
 FROM `Question`
-JOIN `Answer` ON `Answer`.`question_id` = `Question`.`question_id`
+JOIN `Answer` 
+	ON `Answer`.`question_id` = `Question`.`question_id`
+JOIN `Post`
+	ON `Post`.`post_id` = `Question`.`question_id`
 GROUP BY `Question`.`question_id`
-ORDER BY COUNT(`answer_id`) DESC, `Question`.`question_id` ASC
-Limit 1;
+ORDER BY COUNT(`Answer`.`answer_id`) DESC, MIN(`Post`.`date_created`) ASC, `Question`.`question_id` ASC;
 
 -- 2. Query: Retrieve the keyword that has the most questions related to it.
 -- Relations: Metadata(tag_id, keyword)  Describes(tag_id, question_id)
