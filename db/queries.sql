@@ -203,6 +203,25 @@ START TRANSACTION;
     
     COMMIT;
 
+-- 4. Vote only once per post
+START TRANSACTION;
+
+	SELECT COUNT(*) INTO @already_voted
+    FROM `VotesOn`
+    WHERE `user_id` = 6 AND `post_id` = 4;
+    
+    SELECT @already_voted;
+    
+    INSERT INTO `VotesOn` (`user_id`, `post_id`, `vote_type`)
+    SELECT 6, 4, 1
+    FROM DUAL
+    WHERE @already_voted = 0;
+    
+    SELECT ROW_COUNT() INTO @num_affected;
+    SELECT @num_affected;
+    
+    COMMIT;
+
 -- Check that Transactions worked
 SELECT *
 FROM `Post`;
